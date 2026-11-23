@@ -295,3 +295,146 @@ Java를 활용하여 메뉴 기반의 기본적인 예약 관리 기능을 구�
 - 예약 취소 전 상세 정보 확인
 - 사용자 확인(`Y/N`)을 통한 예약 취소 처리
 - 취소 거부 및 취소 완료 후 예약 목록 조회를 통한 결과 확인
+
+
+## Day 6 - MySQL 데이터베이스 구축 및 데이터 저장
+
+### 1. MySQL 데이터베이스 연결 설정
+MySQL Workbench를 설치하고 회의실 예약 관리 시스템에서 사용할 데이터베이스 연결을 설정하였다.
+
+- Connection Name: MeetingroomDB
+- Connection Method: MySQL
+- Host: localhost
+- Port: 3306
+- User: root
+
+![MySQL 연결 설정](result/day6.png)
+
+### 2. 데이터베이스 생성 및 연결 확인
+MySQL Workbench를 통해 MySQL 서버에 정상적으로 연결하고 회의실 예약 관리 시스템에서 사용할 `meetingroom_db` 데이터베이스를 생성하였다.
+
+데이터베이스 생성 후 해당 데이터베이스를 선택하여 이후 테이블 생성 및 데이터 입력 작업을 진행하였다.
+
+![데이터베이스 생성 및 연결 확인](result/day6_1.png)
+
+### 3. 회의실 및 예약 정보 테이블 생성
+회의실 정보와 예약 정보를 각각 관리하기 위해 `rooms` 테이블과 `reservations` 테이블을 생성하였다.
+
+- `rooms`: 회의실 번호, 회의실 이름, 수용 인원 관리
+- `reservations`: 예약 번호, 예약자 이름, 회의실 번호, 예약 날짜, 시작 시간, 종료 시간 관리
+
+예약 테이블의 `reservation_id`는 AUTO_INCREMENT를 사용하여 예약 데이터가 추가될 때마다 자동으로 번호가 증가하도록 설정하였다.
+
+또한 `reservations` 테이블의 `room_id`를 `rooms` 테이블의 `room_id`와 연결하여 Foreign Key를 설정하였다.
+
+![테이블 생성 SQL](result/day6_2.png)
+
+### 4. 회의실 데이터 등록 및 조회
+SQL INSERT 문을 사용하여 총 3개의 회의실 정보를 데이터베이스에 등록하였다.
+
+| 회의실 번호 | 회의실 이름 | 수용 인원 |
+|---|---|---|
+| 1 | 회의실 1 | 6명 |
+| 2 | 회의실 2 | 8명 |
+| 3 | 회의실 3 | 12명 |
+
+등록된 회의실 데이터는 SELECT 문을 사용하여 정상적으로 저장되었는지 확인하였다.
+
+![회의실 데이터 등록 및 조회](result/day6_3.png)
+
+### 5. 예약 데이터 등록 및 조회
+회의실 예약 데이터를 `reservations` 테이블에 등록하였다.
+
+| 예약자 | 회의실 | 예약 날짜 | 시작 시간 | 종료 시간 |
+|---|---|---|---|---|
+| 김철수 | 회의실 1 | 2026-11-24 | 09:00 | 10:00 |
+| 이영희 | 회의실 1 | 2026-11-24 | 10:00 | 11:00 |
+| 홍길동 | 회의실 2 | 2026-11-24 | 13:00 | 14:00 |
+
+예약 데이터를 등록한 후 SELECT 문을 실행하여 데이터베이스에 정상적으로 저장된 것을 확인하였다.
+
+![예약 데이터 등록 및 조회](result/day6_4.png)
+
+### 6. SQL 코드
+
+```sql
+-- 회의실 예약 관리 시스템 데이터베이스 생성
+CREATE DATABASE meetingroom_db;
+
+-- 사용할 데이터베이스 선택
+USE meetingroom_db;
+
+
+-- 회의실 정보 테이블 생성
+CREATE TABLE rooms (
+    -- 회의실 고유 번호를 기본 키로 설정
+    room_id INT PRIMARY KEY,
+
+    -- 회의실 이름 저장
+    room_name VARCHAR(50) NOT NULL,
+
+    -- 회의실 최대 수용 인원 저장
+    capacity INT NOT NULL
+);
+
+
+-- 예약 정보 테이블 생성
+CREATE TABLE reservations (
+    -- 예약 번호를 기본 키로 설정하고 자동 증가
+    reservation_id INT AUTO_INCREMENT PRIMARY KEY,
+
+    -- 예약자 이름 저장
+    user_name VARCHAR(50) NOT NULL,
+
+    -- 예약한 회의실 번호 저장
+    room_id INT NOT NULL,
+
+    -- 예약 날짜 저장
+    reservation_date DATE NOT NULL,
+
+    -- 예약 시작 시간 저장
+    start_time TIME NOT NULL,
+
+    -- 예약 종료 시간 저장
+    end_time TIME NOT NULL,
+
+    -- 회의실 번호를 외래 키로 설정
+    -- rooms 테이블의 room_id와 연결
+    FOREIGN KEY (room_id) REFERENCES rooms(room_id)
+);
+
+
+-- 회의실 데이터 등록
+INSERT INTO rooms (room_id, room_name, capacity)
+VALUES
+(1, '회의실 1', 6),
+(2, '회의실 2', 8),
+(3, '회의실 3', 12);
+
+
+-- 등록된 회의실 데이터 조회
+SELECT * FROM rooms;
+
+
+-- 예약 데이터 등록
+INSERT INTO reservations
+(user_name, room_id, reservation_date, start_time, end_time)
+VALUES
+('김철수', 1, '2026-11-24', '09:00:00', '10:00:00'),
+('이영희', 1, '2026-11-24', '10:00:00', '11:00:00'),
+('홍길동', 2, '2026-11-24', '13:00:00', '14:00:00');
+
+
+-- 등록된 예약 데이터 조회
+SELECT * FROM reservations;
+```
+
+### 7. 구현 결과
+- MySQL 데이터베이스 연결 설정 완료
+- `meetingroom_db` 데이터베이스 생성 완료
+- `rooms`, `reservations` 테이블 생성 완료
+- Primary Key 및 Auto Increment 설정
+- Foreign Key를 통한 테이블 간 관계 설정
+- 회의실 데이터 3개 등록 및 조회 완료
+- 예약 데이터 3개 등록 및 조회 완료
+- SQL을 이용한 데이터 저장 및 조회 확인
