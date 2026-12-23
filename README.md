@@ -438,3 +438,61 @@ SELECT * FROM reservations;
 - 회의실 데이터 3개 등록 및 조회 완료
 - 예약 데이터 3개 등록 및 조회 완료
 - SQL을 이용한 데이터 저장 및 조회 확인
+
+
+
+## Day 7. Java와 MySQL JDBC 연동 환경 구축
+
+이번 단계에서는 Java 프로그램과 MySQL 데이터베이스를 연결하기 위한 JDBC 개발 환경을 구축하였다.
+
+MySQL Connector/J를 다운로드하고 Java 프로젝트에 추가하여 데이터베이스 연결에 필요한 라이브러리를 설정하였다.
+
+### 1. MySQL Connector/J 다운로드
+
+Java와 MySQL을 연결하기 위해 MySQL 공식 홈페이지에서 MySQL Connector/J를 다운로드하였다.
+
+Windows 환경에서 사용할 수 있도록 Platform Independent ZIP Archive 파일을 선택하였다.
+
+![Day 7](result/day7.png)
+
+### 2. JDBC 라이브러리 프로젝트에 추가
+
+다운로드한 MySQL Connector/J의 압축을 해제한 후, 내부에 있는 JAR 파일을 Java 프로젝트의 `lib` 폴더에 추가하였다.
+
+이를 통해 Java 프로젝트에서 MySQL JDBC 드라이버를 사용할 수 있도록 준비하였다.
+
+![Day 7-1](result/day7_1.png)
+
+### 3. VS Code JDBC 라이브러리 설정
+
+VS Code에서 JDBC 라이브러리를 인식할 수 있도록 `.vscode` 폴더 안에 `settings.json` 파일을 생성하였다.
+
+다음 설정을 추가하여 `lib` 폴더 내부의 JAR 파일을 Java 프로젝트의 참조 라이브러리로 등록하였다.
+
+```json
+{
+    "java.project.referencedLibraries": [
+        "lib/**/*.jar"
+    ]
+}
+```
+
+![Day 7-2](result/day7_2.png)
+
+### 4. Java와 MySQL 데이터베이스 연결 성공
+
+`DBConnectionTest.java` 파일을 생성하고 JDBC를 활용하여 MySQL 데이터베이스에 접속하는 테스트를 진행하였다.
+
+기존에 생성한 `meetingroom_db` 데이터베이스에 접속 정보를 설정하고, Java에서 데이터베이스 연결을 시도하였다.
+
+최종적으로 MySQL 데이터베이스 연결에 성공하여 Java 프로그램과 MySQL 데이터베이스 간의 연동 환경을 구축하였다.
+
+![Day 7-3](result/day7_3.png)
+
+### 구현 결과
+
+- MySQL Connector/J 다운로드
+- JDBC 드라이버 프로젝트에 추가
+- VS Code 참조 라이브러리 설정
+- Java와 MySQL 연결 테스트
+- JDBC 기반 데이터베이스 연동 환경 구축 완료
