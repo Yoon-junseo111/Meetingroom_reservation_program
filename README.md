@@ -496,3 +496,308 @@ VS Code에서 JDBC 라이브러리를 인식할 수 있도록 `.vscode` 폴더 �
 - VS Code 참조 라이브러리 설정
 - Java와 MySQL 연결 테스트
 - JDBC 기반 데이터베이스 연동 환경 구축 완료
+
+## Day 8. Java와 MySQL 데이터베이스 연동 및 예약자 검색 기능 구현
+
+이번 단계에서는 Java 프로그램과 MySQL 데이터베이스를 JDBC를 이용하여 연동하고, 데이터베이스에 저장된 회의실 예약 정보를 Java에서 조회할 수 있도록 구현하였다.
+
+또한 데이터베이스 비밀번호를 환경변수로 관리하도록 수정하여 보안을 강화하였으며, 전체 예약 정보 조회 기능과 예약자 이름으로 검색하는 기능을 추가하였다.
+
+작업 과정에서 발생한 한글 검색 오류도 해결하여 Java 프로그램에서 한글 이름으로 예약 정보를 정상적으로 검색할 수 있도록 구현하였다.
+
+### 1. MySQL Connector/J 라이브러리 및 환경변수 설정
+
+Java에서 MySQL 데이터베이스에 접속하기 위해 MySQL Connector/J 라이브러리를 프로젝트에 추가하였다.
+
+또한 데이터베이스 비밀번호가 Java 코드에 직접 노출되지 않도록 환경변수를 사용하도록 수정하였다.
+
+기존에는 비밀번호를 코드에 직접 작성할 수 있었지만, GitHub에 소스 코드를 업로드할 경우 비밀번호가 노출될 위험이 있기 때문에 환경변수에서 비밀번호를 가져오도록 변경하였다.
+
+```java
+String url = "jdbc:mysql://localhost:3306/meetingroom_db?serverTimezone=Asia/Seoul";
+String user = "root";
+
+// 비밀번호는 환경변수에서 가져오기
+String password = System.getenv("MYSQL_PASSWORD");
+
+if (password == null || password.isEmpty()) {
+    System.out.println("MySQL 비밀번호가 설정되지 않았습니다.");
+    return;
+}
+```
+
+`System.getenv("MYSQL_PASSWORD")`를 사용하면 운영체제에 설정된 환경변수 값을 가져올 수 있다.
+
+이를 통해 실제 비밀번호를 Java 소스 코드에 직접 작성하지 않고 데이터베이스에 접속할 수 있도록 수정하였다.
+
+![Day 8](result/day8.png)
+
+### 2. Java와 MySQL 데이터베이스 연결 확인
+
+환경변수 설정을 완료한 후 Java에서 MySQL 데이터베이스에 정상적으로 접속되는지 확인하였다.
+
+데이터베이스 연결에는 `DriverManager.getConnection()` 메서드를 사용하였다.
+
+```java
+Connection conn = DriverManager.getConnection(url, user, password);
+
+System.out.println("MySQL 데이터베이스 연결 성공!");
+```
+
+`DriverManager.getConnection()`은 데이터베이스 접속 정보를 이용하여 연결 객체인 Connection을 생성한다.
+
+최종적으로 Java 프로그램에서 MySQL 데이터베이스에 정상적으로 접속되는 것을 확인하였다.
+
+![Day 8-1](result/day8_1.png)
+
+### 3. reservations 테이블 구조 확인
+
+Java에서 예약 정보를 조회하기 전에 MySQL Workbench에서 `reservations` 테이블의 구조를 확인하였다.
+
+다음 SQL 명령어를 실행하였다.
+
+```sql
+USE meetingroom_db;
+
+DESCRIBE reservations;
+```
+
+`DESCRIBE` 명령어를 사용하면 테이블의 컬럼 이름과 데이터 타입, 기본 키 등의 구조를 확인할 수 있다.
+
+확인한 테이블의 주요 컬럼은 다음과 같다.
+
+| 컬럼명 | 데이터 타입 | 설명 |
+|---|---|---|
+| reservation_id | INT | 예약 고유 번호 |
+| user_name | VARCHAR(50) | 예약자 이름 |
+| room_id | INT | 회의실 번호 |
+| reservation_date | DATE | 예약 날짜 |
+| start_time | TIME | 예약 시작 시간 |
+| end_time | TIME | 예약 종료 시간 |
+
+이를 통해 Java에서 조회할 예약 데이터의 구조를 확인하였다.
+
+![Day 8-2](result/day8_2.png)
+
+### 4. Java에서 전체 예약 정보 조회
+
+MySQL 데이터베이스 연결에 성공한 후 Java에서 `reservations` 테이블의 전체 예약 정보를 조회하도록 구현하였다.
+
+다음 SQL 명령어를 사용하였다.
+
+```sql
+SELECT *
+FROM reservations
+ORDER BY reservation_date, start_time;
+```
+
+- `SELECT *` : 테이블에 저장된 모든 컬럼을 조회한다.
+- `FROM reservations` : reservations 테이블에서 데이터를 가져온다.
+- `ORDER BY` : 조회 결과를 특정 기준으로 정렬한다.
+- `reservation_date, start_time` : 예약 날짜와 시작 시간을 기준으로 정렬한다.
+
+Java에서는 `Statement` 객체로 SQL을 실행하고 `ResultSet` 객체를 이용하여 조회 결과를 가져왔다.
+
+```java
+Statement stmt = conn.createStatement();
+
+String sql = "SELECT * FROM reservations ORDER BY reservation_date, start_time";
+
+ResultSet rs = stmt.executeQuery(sql);
+```
+
+`while(rs.next())` 반복문을 사용하여 조회된 예약 정보를 한 행씩 가져오도록 구현하였다.
+
+- `rs.next()` : 조회 결과에서 다음 행으로 이동한다.
+- `getInt()` : 정수형 데이터를 가져온다.
+- `getString()` : 문자열 데이터를 가져온다.
+- `getDate()` : 날짜 데이터를 가져온다.
+- `getTime()` : 시간 데이터를 가져온다.
+
+![Day 8-3](result/day8_3.png)
+
+### 5. 예약 정보 출력 형식 개선
+
+기존에는 데이터베이스에서 가져온 예약 정보가 단순하게 출력되어 여러 예약 내역을 한눈에 확인하기 어려웠다.
+
+이를 개선하기 위해 예약 번호, 예약자, 회의실 번호, 예약 날짜, 예약 시간을 각각 구분하여 출력하도록 수정하였다.
+
+```java
+System.out.println("\n================================");
+System.out.println("          회의실 예약 목록");
+System.out.println("================================");
+
+System.out.println("\n--------------------------------");
+System.out.println("예약 번호: " + reservationId);
+System.out.println("예약자: " + userName);
+System.out.println("회의실: " + roomId + "번");
+System.out.println("예약 날짜: " + reservationDate);
+System.out.println("예약 시간: " + startTime + " ~ " + endTime);
+System.out.println("--------------------------------");
+```
+
+또한 `hasReservation` 변수를 사용하여 조회된 예약 정보가 존재하는지 확인하고, 예약 정보가 없는 경우 별도의 안내 메시지가 출력되도록 구현하였다.
+
+이를 통해 여러 예약 내역을 보다 쉽게 확인할 수 있도록 가독성을 개선하였다.
+
+![Day 8-4](result/day8_4.png)
+![Day 8-5](result/day8_5.png)
+
+### 6. MySQL Workbench에서 예약 데이터 확인
+
+Java에서 예약자 이름 검색 기능을 구현하기 전에 MySQL Workbench에서 실제 예약 데이터가 정상적으로 저장되어 있는지 확인하였다.
+
+다음 SQL 명령어를 실행하였다.
+
+```sql
+USE meetingroom_db;
+
+SELECT reservation_id, user_name, room_id
+FROM reservations;
+```
+
+조회 결과 총 6개의 예약 데이터가 저장되어 있는 것을 확인하였다.
+
+- 김철수: 2건
+- 이영희: 2건
+- 홍길동: 2건
+
+이를 통해 Java에서 검색할 예약 정보가 MySQL 데이터베이스에 정상적으로 저장되어 있음을 확인하였다.
+
+![Day 8-6](result/day8_6.png)
+
+### 7. 예약자 이름으로 예약 정보 검색 기능 구현
+
+전체 예약 정보를 조회하는 기능에 이어, 사용자가 입력한 예약자 이름을 기준으로 해당 사용자의 예약 내역만 조회하는 기능을 추가하였다.
+
+먼저 Java의 `Scanner`를 사용하여 검색할 예약자 이름을 입력받도록 구현하였다.
+
+```java
+Scanner scanner = new Scanner(System.in, "UTF-8");
+
+System.out.println("================================");
+System.out.println("          예약자 검색");
+System.out.println("================================");
+
+System.out.print("검색할 예약자 이름을 입력하세요: ");
+
+String searchName = scanner.nextLine().trim();
+```
+
+- `Scanner` : 사용자로부터 키보드 입력을 받는다.
+- `nextLine()` : 한 줄 전체를 문자열로 입력받는다.
+- `trim()` : 입력한 문자열 앞뒤의 불필요한 공백을 제거한다.
+
+검색할 이름이 입력되지 않은 경우에는 검색을 진행하지 않도록 예외 처리를 추가하였다.
+
+이후 SQL의 `WHERE` 조건을 이용하여 입력한 이름과 일치하는 예약 정보만 조회하도록 구현하였다.
+
+```java
+String sql = "SELECT * FROM reservations "
+           + "WHERE user_name = ? "
+           + "ORDER BY reservation_date, start_time";
+```
+
+검색어는 `PreparedStatement`를 이용하여 설정하였다.
+
+```java
+PreparedStatement pstmt = conn.prepareStatement(sql);
+
+pstmt.setString(1, searchName);
+
+ResultSet rs = pstmt.executeQuery();
+```
+
+`PreparedStatement`는 SQL 문장을 미리 준비한 다음 검색할 값을 설정하여 실행하는 방식이다.
+
+- `conn.prepareStatement(sql)` : SQL 문장을 준비한다.
+- `pstmt.setString(1, searchName)` : 첫 번째 물음표에 검색할 이름을 설정한다.
+- `pstmt.executeQuery()` : SQL을 실행하고 검색 결과를 가져온다.
+
+이를 통해 사용자가 입력한 예약자 이름과 일치하는 예약 내역만 조회할 수 있도록 구현하였다.
+
+### 8. 한글 검색 오류 발생 및 해결
+
+예약자 이름 검색 기능을 구현한 후 `이영희`를 입력하여 테스트하였다.
+
+하지만 MySQL Workbench에는 해당 예약자의 정보가 정상적으로 저장되어 있음에도 Java 프로그램에서는 검색 결과가 없다는 메시지가 출력되었다.
+
+먼저 MySQL Workbench에서 SQL 명령어를 실행하여 실제 예약 데이터가 정상적으로 존재하는지 확인하였다.
+
+```sql
+SELECT reservation_id, user_name, room_id
+FROM reservations;
+```
+
+데이터베이스에는 문제가 없음을 확인한 후 Java 프로그램의 한글 입력 및 문자 인코딩 설정을 확인하였다.
+
+**첫 번째 해결 시도: Scanner 인코딩 설정**
+
+기존 코드에서 Scanner가 기본 입력 인코딩을 사용하고 있었기 때문에 UTF-8을 명시하도록 수정하였다.
+
+```java
+Scanner scanner = new Scanner(System.in, "UTF-8");
+```
+
+**두 번째 해결 시도: JDBC 연결 문자 인코딩 설정**
+
+MySQL과 통신할 때 UTF-8 문자 인코딩을 사용하도록 JDBC 연결 주소를 수정하였다.
+
+```java
+String url = "jdbc:mysql://localhost:3306/meetingroom_db?serverTimezone=Asia/Seoul&characterEncoding=UTF-8";
+```
+
+하지만 위 두 가지 방법을 적용한 후에도 검색 문제가 해결되지 않았다.
+
+**최종 해결: PowerShell 및 Java 실행 인코딩 변경**
+
+Windows PowerShell의 콘솔 문자 인코딩과 Java 프로그램의 문자 인코딩 설정을 변경하였다.
+
+먼저 PowerShell에서 다음 명령어를 실행하였다.
+
+```powershell
+chcp 65001
+```
+
+`chcp 65001`은 Windows 콘솔의 코드 페이지를 UTF-8로 변경하는 명령어이다.
+
+이후 Java 소스 파일을 컴파일할 때 UTF-8 옵션을 추가하였다.
+
+```powershell
+javac -encoding UTF-8 -cp "lib/mysql-connector-j-26.10.0.jar" -d out src/DBConnectionTest.java
+```
+
+마지막으로 Java 프로그램 실행 시에도 UTF-8 옵션을 지정하였다.
+
+```powershell
+java -Dfile.encoding=UTF-8 -cp "out;lib/mysql-connector-j-26.10.0.jar" DBConnectionTest
+```
+
+- `-encoding UTF-8` : Java 소스 파일을 UTF-8 인코딩으로 읽는다.
+- `-Dfile.encoding=UTF-8` : Java 프로그램의 기본 문자 인코딩을 UTF-8로 지정한다.
+- `-cp` : Java 프로그램 실행에 필요한 클래스와 외부 라이브러리의 경로를 지정한다.
+
+위 설정을 적용한 후 다시 예약자 이름을 입력하여 검색한 결과, 한글 이름이 정상적으로 전달되고 해당 예약 정보가 출력되는 것을 확인하였다.
+
+이번 오류 해결을 통해 데이터베이스뿐만 아니라 Java 소스 파일, 사용자 입력, 운영체제 콘솔의 문자 인코딩 설정도 중요하다는 점을 확인하였다.
+
+![Day 8-7](result/day8_7.png)
+
+### 구현 결과
+
+- MySQL Connector/J 라이브러리 프로젝트에 추가
+- Java와 MySQL 데이터베이스 JDBC 연동
+- 환경변수를 이용한 데이터베이스 비밀번호 관리
+- reservations 테이블 구조 확인
+- Java에서 전체 예약 정보 조회
+- 예약 날짜와 시작 시간을 기준으로 데이터 정렬
+- 예약 정보 출력 형식 개선
+- MySQL Workbench에서 실제 예약 데이터 확인
+- PreparedStatement를 이용한 예약자 이름 검색 기능 구현
+- 검색 결과가 없는 경우에 대한 예외 처리
+- Windows PowerShell 및 Java UTF-8 인코딩 설정
+- 한글 예약자 이름 검색 오류 해결
+
+최종적으로 Java 프로그램에서 MySQL 데이터베이스에 직접 접속하여 전체 예약 정보를 조회하고, 예약자 이름을 입력하여 해당 사용자의 예약 내역을 검색할 수 있도록 구현하였다.
+
+
