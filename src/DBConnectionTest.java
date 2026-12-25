@@ -1,16 +1,17 @@
 
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
+import java.util.Scanner;
 
 public class DBConnectionTest {
 
     public static void main(String[] args) {
 
         // 1. MySQL 데이터베이스 접속 정보
-        String url = "jdbc:mysql://localhost:3306/meetingroom_db?serverTimezone=Asia/Seoul";
+        String url = "jdbc:mysql://localhost:3306/meetingroom_db?serverTimezone=Asia/Seoul&characterEncoding=UTF-8";
         String user = "root";
 
         // 비밀번호는 환경변수에서 가져오기
@@ -22,65 +23,87 @@ public class DBConnectionTest {
             return;
         }
 
-        // 2. 데이터베이스 연결
+        // 2. 검색할 예약자 이름 입력받기
+        Scanner scanner = new Scanner(System.in, "UTF-8");
+
+        System.out.println("================================");
+        System.out.println("          예약자 검색");
+        System.out.println("================================");
+        System.out.print("검색할 예약자 이름을 입력하세요: ");
+
+        String searchName = scanner.nextLine().trim();
+
+        // 검색어가 비어 있는 경우
+        if (searchName.isEmpty()) {
+            System.out.println("예약자 이름을 입력해 주세요.");
+            return;
+        }
+
+        // 3. 데이터베이스 연결
         try (
-            Connection conn = DriverManager.getConnection(url, user, password);
-            Statement stmt = conn.createStatement()
+            Connection conn = DriverManager.getConnection(url, user, password)
         ) {
 
-            System.out.println("MySQL 데이터베이스 연결 성공!");
+            System.out.println("\nMySQL 데이터베이스 연결 성공!");
 
-            // 3. 예약 날짜와 시작 시간을 기준으로 정렬하여 조회
-            String sql = "SELECT * FROM reservations ORDER BY reservation_date, start_time";
+            // 4. 예약자 이름으로 검색하는 SQL
+            String sql = "SELECT * FROM reservations "
+                       + "WHERE user_name = ? "
+                       + "ORDER BY reservation_date, start_time";
 
-            // 4. SQL 실행 및 조회 결과 저장
-            try (ResultSet rs = stmt.executeQuery(sql)) {
+            // 5. PreparedStatement 생성
+            try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
-                System.out.println("\n================================");
-                System.out.println("          회의실 예약 목록");
-                System.out.println("================================");
+                // 6. 검색할 이름 설정
+                pstmt.setString(1, searchName);
 
-                // 5. 조회된 예약 정보를 확인
-                boolean hasReservation = false;
+                // 7. SQL 실행 및 결과 저장
+                try (ResultSet rs = pstmt.executeQuery()) {
 
-                while (rs.next()) {
+                    System.out.println("\n================================");
+                    System.out.println("[" + searchName + " 예약 내역]");
+                    System.out.println("================================");
 
-                    hasReservation = true;
+                    boolean hasReservation = false;
 
-                    // 6. 예약 정보 가져오기
-                    int reservationId = rs.getInt("reservation_id");
-                    String userName = rs.getString("user_name");
-                    int roomId = rs.getInt("room_id");
+                    // 8. 검색 결과 출력
+                    while (rs.next()) {
 
-                    String reservationDate =
-                        rs.getDate("reservation_date").toString();
+                        hasReservation = true;
 
-                    String startTime =
-                        rs.getTime("start_time").toString().substring(0, 5);
+                        int reservationId = rs.getInt("reservation_id");
+                        String userName = rs.getString("user_name");
+                        int roomId = rs.getInt("room_id");
 
-                    String endTime =
-                        rs.getTime("end_time").toString().substring(0, 5);
+                        String reservationDate =
+                            rs.getDate("reservation_date").toString();
 
-                    // 7. 예약 정보 출력
-                    System.out.println("\n--------------------------------");
-                    System.out.println("예약 번호: " + reservationId);
-                    System.out.println("예약자: " + userName);
-                    System.out.println("회의실: " + roomId + "번");
-                    System.out.println("예약 날짜: " + reservationDate);
-                    System.out.println("예약 시간: " + startTime + " ~ " + endTime);
-                    System.out.println("--------------------------------");
-                }
+                        String startTime =
+                            rs.getTime("start_time").toString().substring(0, 5);
 
-                // 8. 예약 정보가 없는 경우
-                if (!hasReservation) {
-                    System.out.println("등록된 예약 정보가 없습니다.");
+                        String endTime =
+                            rs.getTime("end_time").toString().substring(0, 5);
+
+                        System.out.println("\n--------------------------------");
+                        System.out.println("예약 번호: " + reservationId);
+                        System.out.println("예약자: " + userName);
+                        System.out.println("회의실: " + roomId + "번");
+                        System.out.println("예약 날짜: " + reservationDate);
+                        System.out.println("예약 시간: " + startTime + " ~ " + endTime);
+                        System.out.println("--------------------------------");
+                    }
+
+                    // 9. 검색 결과가 없는 경우
+                    if (!hasReservation) {
+                        System.out.println("해당 예약자의 예약 정보가 없습니다.");
+                    }
                 }
             }
 
         } catch (SQLException e) {
 
-            // 9. 데이터베이스 오류 처리
-            System.out.println("데이터 조회 중 오류가 발생했습니다.");
+            // 10. 데이터베이스 오류 처리
+            System.out.println("예약 검색 중 오류가 발생했습니다.");
             e.printStackTrace();
         }
     }
