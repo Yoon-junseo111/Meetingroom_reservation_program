@@ -801,3 +801,211 @@ java -Dfile.encoding=UTF-8 -cp "out;lib/mysql-connector-j-26.10.0.jar" DBConnect
 최종적으로 Java 프로그램에서 MySQL 데이터베이스에 직접 접속하여 전체 예약 정보를 조회하고, 예약자 이름을 입력하여 해당 사용자의 예약 내역을 검색할 수 있도록 구현하였다.
 
 
+## Day 9. Spring Boot 웹 프로젝트 생성 및 실행 환경 구축
+
+이번 단계에서는 기존 Java와 MySQL 기반의 회의실 예약 관리 시스템을 웹 서비스로 확장하기 위해 Spring Boot 프로젝트를 새롭게 생성하였다.
+
+기존 프로젝트는 Java 콘솔 환경에서 실행되는 방식이었지만, 이번에는 여러 사용자가 웹 브라우저를 통해 회의실 예약 시스템에 접근할 수 있도록 Spring Boot 기반의 웹 프로젝트를 구축하였다.
+
+Spring Initializr를 이용하여 프로젝트를 생성하고, 기존 GitHub 저장소 내부에 웹 프로젝트를 추가하였다. 또한 Java 실행 환경을 설정하고 Spring Boot 서버 실행 및 첫 웹페이지 출력까지 확인하였다.
+
+### 1. Spring Initializr를 이용한 프로젝트 생성
+
+Spring Boot 공식 프로젝트 생성 도구인 Spring Initializr를 이용하여 새로운 프로젝트를 생성하였다.
+
+프로젝트 생성 시 다음과 같이 설정하였다.
+
+- Project: Maven
+- Language: Java
+- Spring Boot: 4.2.1
+- Group: com.meetingroom
+- Artifact: meetingroom
+- Name: meetingroom
+- Package name: com.meetingroom.meetingroom
+- Packaging: Jar
+- Java: 21
+
+필요한 기능을 사용하기 위해 Spring Web과 MySQL Driver 의존성을 추가하였다.
+
+![Day 9](result/day9.png)
+
+### 2. Spring Boot 프로젝트 다운로드 및 폴더 구성
+
+Spring Initializr에서 Generate 버튼을 눌러 프로젝트 ZIP 파일을 생성하고 다운로드하였다.
+
+![Day 9-1](result/day9_1.png)
+
+다운로드한 ZIP 파일의 압축을 해제하고 프로젝트 내부에 중복으로 생성된 폴더 구조를 정리하였다.
+
+이후 기존 GitHub 저장소와 연동된 프로젝트 폴더 내부에 `meetingroom_web` 폴더를 배치하였다.
+
+최종 프로젝트 구조는 다음과 같다.
+
+~~~text
+meetingroom_reservation
+│
+├─ src
+│  └─ 기존 Java 프로젝트
+│
+├─ lib
+│  └─ mysql-connector-j-26.10.0.jar
+│
+├─ meetingroom_web
+│  ├─ .mvn
+│  ├─ src
+│  ├─ .gitattributes
+│  ├─ .gitignore
+│  ├─ HELP.md
+│  ├─ mvnw
+│  ├─ mvnw.cmd
+│  └─ pom.xml
+│
+└─ README.md
+~~~
+
+기존 Java 프로젝트를 유지하면서 Spring Boot 웹 프로젝트를 별도로 구성하였다.
+
+![Day 9-2](result/day9_2.png)
+
+### 3. Spring Boot 메인 클래스 확인
+
+VS Code에서 `meetingroom_web` 프로젝트를 열고 Spring Boot의 기본 메인 클래스를 확인하였다.
+
+파일 위치는 다음과 같다.
+
+`src/main/java/com/meetingroom/meetingroom/MeetingroomApplication.java`
+
+해당 클래스에는 `@SpringBootApplication` 어노테이션과 `SpringApplication.run()` 메서드가 포함되어 있다.
+
+이를 통해 Spring Boot 애플리케이션을 실행할 수 있다.
+
+![Day 9-3](result/day9_3.png)
+
+### 4. Java 실행 환경 설정 문제 해결
+
+Spring Boot를 실행하기 위해 다음 명령어를 입력하였다.
+
+~~~powershell
+.\mvnw.cmd spring-boot:run
+~~~
+
+하지만 처음 실행했을 때 JAVA_HOME 환경변수가 올바르게 설정되어 있지 않아 실행 오류가 발생하였다.
+
+~~~text
+The JAVA_HOME environment variable is not defined correctly,
+this environment variable is needed to run this program.
+~~~
+
+![Day 9-4](result/day9_4.png)
+
+오류 원인을 확인하기 위해 Java 설치 경로를 확인하고 PowerShell에서 JAVA_HOME 환경변수와 PATH를 설정하였다.
+
+사용 중인 JDK 27의 설치 경로는 다음과 같다.
+
+`C:\nsu_work\meetingroom_reservation\src\oracleJdk-27`
+
+PowerShell에서 다음 명령어를 실행하였다.
+
+~~~powershell
+$env:JAVA_HOME = "C:\nsu_work\meetingroom_reservation\src\oracleJdk-27"
+
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+~~~
+
+이후 `java -version` 명령어를 실행하여 Java 27이 정상적으로 인식되는 것을 확인하였다.
+
+![Day 9-5](result/day9_5.png)
+
+### 5. Spring Boot 서버 실행
+
+Java 실행 환경 설정을 완료한 후 Spring Boot 프로젝트 폴더로 이동하여 서버를 실행하였다.
+
+~~~powershell
+cd C:\nsu_work\meetingroom_reservation\meetingroom_web
+
+.\mvnw.cmd spring-boot:run
+~~~
+
+처음에는 터미널이 프로젝트 폴더가 아닌 다른 위치에 있어 `mvnw.cmd` 파일을 찾지 못하는 오류가 발생하였다.
+
+~~~text
+CommandNotFoundException
+~~~
+
+현재 터미널의 작업 경로를 확인한 후 Spring Boot 프로젝트 폴더로 이동하여 문제를 해결하였다.
+
+서버 실행 후 다음과 같은 메시지를 확인하였다.
+
+~~~text
+Tomcat started on port 8080 (http)
+
+Started MeetingroomApplication
+~~~
+
+이를 통해 Spring Boot 서버가 정상적으로 실행되었으며, 기본 포트 번호인 8080을 통해 웹 서비스에 접근할 수 있음을 확인하였다.
+
+![Day 9-6](result/day9_6.png)
+
+### 6. 첫 번째 웹페이지 생성 및 출력
+
+Spring Boot 서버 실행을 확인한 후 웹 브라우저에 표시할 첫 번째 HTML 파일을 생성하였다.
+
+파일 위치는 다음과 같다.
+
+`src/main/resources/static/index.html`
+
+Spring Boot에서는 `static` 폴더 내부에 HTML 파일을 배치하면 정적 웹페이지로 제공할 수 있다.
+
+첫 화면에는 다음과 같은 내용을 구성하였다.
+
+- 회의실 예약 시스템 제목
+- 환영 문구
+- 회의실 예약 안내
+- 예약하기 버튼
+- 하단 안내 문구
+
+HTML 내부에 CSS를 작성하여 화면의 배경색, 글자 크기, 카드 디자인, 버튼 스타일 등을 설정하였다.
+
+이후 브라우저에서 다음 주소로 접속하였다.
+
+`http://localhost:8080`
+
+### 7. HTML 한글 인코딩 오류 해결
+
+첫 웹페이지를 출력하는 과정에서 HTML 파일의 한글이 정상적으로 표시되지 않는 문제가 발생하였다.
+
+PowerShell에서 `Get-Content` 명령어로 HTML 파일을 확인했을 때 한글이 깨져 보이는 현상도 확인하였다.
+
+문제를 해결하기 위해 VS Code에서 `index.html` 파일을 열고 오른쪽 아래의 파일 인코딩 설정을 확인하였다.
+
+이후 다음 과정을 진행하였다.
+
+1. VS Code 오른쪽 아래의 인코딩 표시 부분을 클릭하였다.
+2. `Save with Encoding`을 선택하였다.
+3. `UTF-8` 인코딩을 선택하여 파일을 저장하였다.
+4. 브라우저에서 `Ctrl + Shift + R`을 눌러 강력 새로고침을 진행하였다.
+
+그 결과 한글이 정상적으로 표시되었으며 첫 번째 웹페이지 출력에 성공하였다.
+
+### 8. 웹 브라우저에서 첫 화면 실행 확인
+
+Spring Boot 서버를 정상적으로 실행하고 웹 브라우저에서 회의실 예약 시스템의 첫 화면이 출력되는 것을 확인하였다.
+
+기존 Java 콘솔 기반 프로젝트에서 Spring Boot 기반 웹 프로젝트로 확장하기 위한 첫 번째 환경 구축을 완료하였다.
+
+![Day 9-7](result/day9_7.png)
+
+### 구현 결과
+
+- Spring Initializr를 이용한 Spring Boot 프로젝트 생성
+- Spring Web 및 MySQL Driver 의존성 추가
+- 기존 GitHub 저장소에 Spring Boot 웹 프로젝트 추가
+- VS Code에서 Spring Boot 프로젝트 환경 구성
+- JAVA_HOME 및 PATH 환경변수 설정
+- Java 27 실행 환경 확인
+- Spring Boot 서버 실행 및 Tomcat 8080 포트 구동 확인
+- 프로젝트 경로 오류 해결 및 서버 실행 성공
+- static 폴더에 index.html 파일 생성
+- HTML과 CSS를 이용한 첫 웹페이지 구성
+- UTF-8 인코딩 설정을 통한 한글 깨짐 문제 해결
+- localhost:8080 접속 및 첫 웹페이지 출력 확인
