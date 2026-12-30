@@ -1,0 +1,121 @@
+/* 전체 페이지 기본 설정 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f6f9;
+    color: #333;
+}
+
+/* 헤더 영역 */
+header {
+    background-color: #1e3a5f;
+    color: white;
+    text-align: center;
+    padding: 25px;
+}
+
+header h1 {
+    margin-bottom: 8px;
+}
+
+header p {
+    font-size: 14px;
+    color: #dce6f1;
+}
+
+/* 메인 영역 */
+main {
+    display: flex;
+    justify-content: center;
+    padding: 40px 20px;
+}
+
+/* 예약 신청 카드 */
+.reservation-section {
+    width: 100%;
+    max-width: 550px;
+    background-color: white;
+    padding: 35px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.reservation-section h2 {
+    margin-bottom: 10px;
+    color: #1e3a5f;
+}
+
+.reservation-section > p {
+    margin-bottom: 25px;
+    color: #666;
+}
+
+/* 입력 항목 */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+/* 입력창 선택 효과 */
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #1e3a5f;
+}
+
+/* 예약 신청 버튼 */
+.submit-button {
+    width: 100%;
+    padding: 14px;
+    background-color: #1e3a5f;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.submit-button:hover {
+    background-color: #2d527d;
+}
+
+/* 메인 화면 이동 버튼 */
+.back-button {
+    display: block;
+    text-align: center;
+    margin-top: 20px;
+    color: #1e3a5f;
+    text-decoration: none;
+}
+
+.back-button:hover {
+    text-decoration: underline;
+}
+
+/* 모바일 화면 대응 */
+@media (max-width: 600px) {
+    .reservation-section {
+        padding: 25px 20px;
+    }
+}

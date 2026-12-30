@@ -6,6 +6,7 @@
     <title>회의실 예약</title>
     <link rel="stylesheet" href="reservation.css">
 </head>
+
 <body>
 
     <!-- 헤더 -->
@@ -70,6 +71,19 @@
 
         </section>
     </main>
+
+    <script>
+    // 현재 URL에서 회의실 정보 가져오기
+    const urlParams = new URLSearchParams(window.location.search);
+
+    // 선택한 회의실 이름 가져오기
+    const selectedRoom = urlParams.get("room");
+
+    // 회의실 선택 항목에 자동으로 적용
+    if (selectedRoom) {
+        document.getElementById("roomName").value = selectedRoom;
+    }
+    </script>
 
 </body>
 </html>
