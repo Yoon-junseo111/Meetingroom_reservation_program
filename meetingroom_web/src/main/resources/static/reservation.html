@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>회의실 예약</title>
+    <link rel="stylesheet" href="reservation.css">
+</head>
+<body>
+
+    <!-- 헤더 -->
+    <header>
+        <h1>회의실 예약 시스템</h1>
+        <p>Meeting Room Reservation System</p>
+    </header>
+
+    <!-- 예약 영역 -->
+    <main>
+        <section class="reservation-section">
+
+            <h2>회의실 예약 신청</h2>
+            <p>예약에 필요한 정보를 입력해 주세요.</p>
+
+            <form id="reservationForm">
+
+                <!-- 회의실 선택 -->
+                <div class="form-group">
+                    <label for="roomName">회의실</label>
+                    <select id="roomName" required>
+                        <option value="">회의실을 선택해 주세요.</option>
+                        <option value="회의실 1">회의실 1</option>
+                        <option value="회의실 2">회의실 2</option>
+                        <option value="회의실 3">회의실 3</option>
+                    </select>
+                </div>
+
+                <!-- 예약자 이름 -->
+                <div class="form-group">
+                    <label for="userName">예약자 이름</label>
+                    <input type="text" id="userName"
+                           placeholder="이름을 입력해 주세요." required>
+                </div>
+
+                <!-- 예약 날짜 -->
+                <div class="form-group">
+                    <label for="reservationDate">예약 날짜</label>
+                    <input type="date" id="reservationDate" required>
+                </div>
+
+                <!-- 시작 시간 -->
+                <div class="form-group">
+                    <label for="startTime">시작 시간</label>
+                    <input type="time" id="startTime" required>
+                </div>
+
+                <!-- 종료 시간 -->
+                <div class="form-group">
+                    <label for="endTime">종료 시간</label>
+                    <input type="time" id="endTime" required>
+                </div>
+
+                <!-- 예약 버튼 -->
+                <button type="submit" class="submit-button">
+                    예약 신청
+                </button>
+
+            </form>
+
+            <a href="index.html" class="back-button">메인 화면으로 돌아가기</a>
+
+        </section>
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,120 @@
+
+/* 기본 화면 설정 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f6f9;
+    color: #333;
+}
+
+/* 상단 헤더 */
+header {
+    background-color: #1e3a5f;
+    color: white;
+    padding: 25px;
+    text-align: center;
+}
+
+header h1 {
+    margin-bottom: 8px;
+}
+
+/* 메인 콘텐츠 */
+main {
+    max-width: 900px;
+    margin: 50px auto;
+    padding: 20px;
+}
+
+.welcome {
+    margin-bottom: 30px;
+}
+
+.welcome h2 {
+    margin-bottom: 10px;
+}
+
+/* 예약 안내 카드 */
+.reservation-card {
+    background-color: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.reservation-card h3 {
+    margin-bottom: 15px;
+}
+
+.reservation-card p {
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+/* 예약 버튼 */
+.reservation-button {
+    background-color: #1e3a5f;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.reservation-button:hover {
+    background-color: #294f7d;
+}
+
+/* 하단 영역 */
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #777;
+    margin-top: 50px;
+}
+
+
+/* 회의실 목록 영역 */
+.room-section {
+    margin-top: 40px;
+}
+
+.room-section h2 {
+    margin-bottom: 20px;
+}
+
+/* 회의실 카드 배치 */
+.room-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+/* 회의실 카드 디자인 */
+.room-card {
+    background-color: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.room-card h3 {
+    margin-bottom: 15px;
+    color: #1e3a5f;
+}
+
+.room-card p {
+    line-height: 1.6;
+    margin-bottom: 12px;
+}
+
+.room-capacity {
+    font-weight: bold;
+    color: #555;
+}
